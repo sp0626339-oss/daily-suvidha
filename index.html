@@ -1,0 +1,358 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Suvidha - All in One Tools</title>
+<style>
+:root{--bg:#f5f6ff;--card:#fff;--text:#20213a;--muted:#777b96;--border:#e6e8f3;--primary:#7257f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif}
+body.dark{--bg:#101225;--card:#1c2039;--text:#f5f5ff;--muted:#a5a8c2;--border:#343953}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:215px;position:fixed;inset:0 auto 0 0;background:var(--card);border-right:1px solid var(--border);padding:20px 14px;overflow:auto;z-index:3}
+.logo{font-size:20px;font-weight:800;margin:4px 5px 30px}
+.logo span{display:inline-grid;place-items:center;background:linear-gradient(135deg,#7257f5,#3298ff);color:white;width:37px;height:37px;border-radius:12px;margin-right:8px}
+.nav-label{font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--muted);margin:22px 8px 9px}
+.nav{width:100%;border:0;background:transparent;color:var(--muted);padding:11px;border-radius:10px;text-align:left;margin:3px 0;font-size:13px;font-weight:600}
+.nav:hover,.nav.active{background:#7257f51a;color:var(--primary)}
+.main{margin-left:215px;width:calc(100% - 215px);padding:25px 28px 40px;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.topbar h2{font-size:19px;margin:0}
+.small-btn{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:10px;padding:10px 13px;font-weight:600}
+.hero{padding:25px 28px;border-radius:20px;color:white;background:linear-gradient(115deg,#7044ed,#387fe9,#2bb4d9);display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:19px}
+.hero h1{font-size:24px;margin:0 0 9px}
+.hero p{font-size:13px;margin:0 0 17px}
+.hero button{border:0;background:white;color:#6247e5;border-radius:10px;padding:11px 17px;font-weight:700}
+.rocket{font-size:60px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:19px}
+.stat,.tool-card,.panel{background:var(--card);border:1px solid var(--border);border-radius:15px}
+.stat{padding:15px}
+.stat strong{display:block;font-size:21px;margin:7px 0 3px}
+.stat small,.tool-card p{color:var(--muted)}
+.search{width:100%;padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--card);color:var(--text);outline:none;margin-bottom:22px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:18px 0 12px}
+.section-title h3{font-size:17px;margin:0}
+.section-title span{font-size:12px;color:var(--muted)}
+.tools-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tool-card{padding:14px;cursor:pointer;transition:.2s;min-width:0}
+.tool-card:hover{transform:translateY(-3px);border-color:var(--primary)}
+.tool-head{display:flex;justify-content:space-between;align-items:center}
+.tool-icon{width:37px;height:37px;display:grid;place-items:center;background:#7257f51a;border-radius:11px;font-size:20px;margin-bottom:10px}
+.tool-card h4{font-size:13px;margin:0 0 5px}
+.tool-card p{font-size:11px;margin:0}
+.fav{border:1px solid var(--border);background:var(--bg);color:var(--muted);border-radius:8px;padding:4px 7px}
+.fav.selected{color:#f4b400}
+.panel{padding:20px}
+.back{margin-bottom:14px}
+.field{margin:13px 0}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;padding:11px;border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:9px;outline:none}
+.field textarea{min-height:110px;resize:vertical}
+.primary{border:0;background:linear-gradient(120deg,#7257f5,#3298ff);color:white;border-radius:10px;padding:11px 18px;font-weight:700}
+.result{background:#7257f515;border-radius:10px;padding:13px;margin-top:13px;font-weight:700;overflow-wrap:anywhere}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:38px}
+.todo-row{display:flex;align-items:center;gap:9px;padding:10px;border-bottom:1px solid var(--border)}
+.todo-row span{flex:1}
+.todo-row.done span{text-decoration:line-through;color:var(--muted)}
+.delete{border:0;background:transparent;color:#e65b70}
+@media(max-width:1050px){.tools-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+ .app{display:block}.sidebar{position:relative;width:100%;padding:12px;display:flex;flex-wrap:wrap;gap:5px}
+ .logo{width:100%;margin:0 0 8px}.nav-label{display:none}.nav{width:auto;padding:8px;margin:0}
+ .main{margin:0;width:100%;padding:15px}.tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero{padding:19px}.hero h1{font-size:20px}.rocket{font-size:40px}.stats{gap:7px}.stat{padding:10px}
+}
+@media(max-width:390px){.tools-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="logo"><span>✦</span>Daily Suvidha</div>
+ <div class="nav-label">MAIN MENU</div>
+ <button class="nav active" onclick="showHome()">🏠 Dashboard</button>
+ <button class="nav" onclick="showAll()">🧰 All Tools</button>
+ <button class="nav" onclick="showFavorites()">⭐ Favorites</button>
+ <button class="nav" onclick="openPage('notes')">📝 My Notes</button>
+ <button class="nav" onclick="openPage('todo')">✅ To Do List</button>
+ <div class="nav-label">SETTINGS</div>
+ <button class="nav" onclick="toggleTheme()">🌙 Dark / Light Mode</button>
+ <button class="nav" onclick="openPage('about')">ℹ️ About App</button>
+</aside>
+<main class="main">
+ <div class="topbar"><h2 id="pageTitle">Dashboard</h2><button class="small-btn" onclick="toggleTheme()">☀️ / 🌙</button></div>
+ <section id="home">
+  <div class="hero">
+   <div><h1>Everything You Need ✨</h1><p>आपके सभी जरूरी ऑनलाइन टूल्स अब एक ही जगह। आसान, तेज और मुफ्त।</p><button onclick="showAll()">Explore Tools →</button></div>
+   <div class="rocket">🚀</div>
+  </div>
+  <div class="stats">
+   <div class="stat">🧰<strong id="toolCount">30+</strong><small>Useful Tools</small></div>
+   <div class="stat">⭐<strong id="favCount">0</strong><small>Favorites</small></div>
+   <div class="stat">⚡<strong>Free</strong><small>Easy to Use</small></div>
+  </div>
+  <input class="search" id="search" placeholder="🔎 Search tools... जैसे Calculator, Notes" oninput="renderTools()">
+  <div class="section-title"><h3 id="gridTitle">Popular Tools</h3><span>Quick access</span></div>
+  <div class="tools-grid" id="toolsGrid"></div>
+ </section>
+ <section id="workspace" class="hidden">
+  <button class="small-btn back" onclick="showHome()">← Back to Dashboard</button>
+  <div id="workspaceContent" class="panel"></div>
+ </section>
+ <footer>© 2026 Daily Suvidha · Made for Everyone ❤️</footer>
+</main>
+</div>
+
+<script>
+const tools=[
+["calculator","🧮","Calculator","गणना करें","calc"],
+["age","🎂","Age Calculator","अपनी उम्र जानें","age"],
+["percentage","📊","Percentage Calculator","प्रतिशत निकालें","percent"],
+["bmi","⚖️","BMI Calculator","BMI की गणना","bmi"],
+["unit","📏","Unit Converter","इकाइयाँ बदलें","unit"],
+["temperature","🌡️","Temperature Converter","तापमान बदलें","temp"],
+["length","📐","Length Converter","लंबाई बदलें","length"],
+["weight","⚖️","Weight Converter","वजन बदलें","weight"],
+["area","🗺️","Area Calculator","क्षेत्रफल निकालें","area"],
+["discount","🏷️","Discount Calculator","छूट निकालें","discount"],
+["gst","💰","GST Calculator","GST निकालें","gst"],
+["emi","🏦","EMI Calculator","लोन EMI जानें","emi"],
+["simple","📈","Simple Interest","साधारण ब्याज","simple"],
+["compound","💹","Compound Interest","चक्रवृद्धि ब्याज","compound"],
+["speed","🚗","Speed Converter","गति बदलें","speed"],
+["time","⏰","Time Converter","समय बदलें","time"],
+["data","💾","Data Converter","डिजिटल डेटा बदलें","data"],
+["calories","🍎","Daily Calories","कैलोरी अनुमान","calories"],
+["water","💧","Water Calculator","पानी का अनुमान","water"],
+["date","📅","Date Difference","तारीखों का अंतर","date"],
+["word","🔤","Word Counter","शब्द गिनें","word"],
+["case","🔠","Text Case Converter","Text बदलें","case"],
+["password","🔐","Password Generator","पासवर्ड बनाएँ","password"],
+["qr","▦","QR Text Maker","QR कोड बनाएँ","qr"],
+["notes","📝","Quick Notes","नोट्स लिखें","notes"],
+["todo","✅","To Do List","काम की सूची","todo"],
+["average","➗","Average Calculator","औसत निकालें","average"],
+["number","🔢","Number Checker","संख्या जाँचें","number"],
+["currency","💱","Currency Calculator","मुद्रा बदलें","currency"],
+["square","🔳","Square Calculator","वर्ग और वर्गमूल","square"]
+];
+
+let favorites=JSON.parse(localStorage.getItem("ds_favs")||"[]");
+let currentFilter="all";
+function saveFav(){localStorage.setItem("ds_favs",JSON.stringify(favorites));document.getElementById("favCount").textContent=favorites.length}
+function renderTools(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=tools.filter(t=>(currentFilter!=="fav"||favorites.includes(t[0]))&&(t[2].toLowerCase().includes(q)||t[3].toLowerCase().includes(q)));
+ document.getElementById("toolsGrid").innerHTML=list.map(t=>`
+ <div class="tool-card" onclick="openTool('${t[4]}')">
+ <div class="tool-head"><div class="tool-icon">${t[1]}</div><button class="fav ${favorites.includes(t[0])?'selected':''}" onclick="event.stopPropagation();toggleFav('${t[0]}')">★</button></div>
+ <h4>${t[2]}</h4><p>${t[3]}</p></div>`).join("")||"<p>कोई Tool नहीं मिला।</p>";
+ document.getElementById("toolCount").textContent=tools.length+"+";
+ saveFav();
+}
+function toggleFav(id){favorites.includes(id)?favorites=favorites.filter(x=>x!==id):favorites.push(id);renderTools()}
+function showHome(){document.getElementById("home").classList.remove("hidden");document.getElementById("workspace").classList.add("hidden");document.getElementById("pageTitle").textContent="Dashboard";currentFilter="all";document.getElementById("search").value="";renderTools()}
+function showAll(){showHome();document.getElementById("gridTitle").textContent="All Tools"}
+function showFavorites(){document.getElementById("home").classList.remove("hidden");document.getElementById("workspace").classList.add("hidden");document.getElementById("pageTitle").textContent="Favorites";currentFilter="fav";renderTools()}
+function toggleTheme(){document.body.classList.toggle("dark");localStorage.setItem("ds_dark",document.body.classList.contains("dark"))}
+if(localStorage.getItem("ds_dark")==="true")document.body.classList.add("dark");
+
+function page(title,html){
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("workspace").classList.remove("hidden");
+ document.getElementById("pageTitle").textContent=title;
+ document.getElementById("workspaceContent").innerHTML=html;
+}
+function field(label,id,type="number",placeholder=""){
+ return `<div class="field"><label>${label}</label><input id="${id}" type="${type}" placeholder="${placeholder}"></div>`;
+}
+function val(id){
+ const el=document.getElementById(id);
+ return el ? Number(el.value) : 0;
+}
+function showResult(value){document.getElementById("out").textContent=value}
+function openTool(type){
+ const t=tools.find(x=>x[4]===type);
+ if(!t)return;
+ let html="";
+ switch(type){
+ case "calc":
+ html=`<h3>🧮 Calculator</h3>${field("पहली संख्या","a")}${field("दूसरी संख्या","b")}
+ <div class="field"><label>Operation</label><select id="op"><option value="+">Addition (+)</option><option value="-">Subtraction (-)</option><option value="*">Multiplication (×)</option><option value="/">Division (÷)</option><option value="%">Modulus (%)</option></select></div>
+ <button class="primary" onclick="calculate('calc')">Calculate</button><div id="out" class="result">Result यहाँ दिखेगा</div>`;break;
+ case "age":
+ html=`<h3>🎂 Age Calculator</h3>${field("जन्म तारीख","birth","date")}<button class="primary" onclick="calculate('age')">Calculate Age</button><div id="out" class="result"></div>`;break;
+ case "percent":
+ html=`<h3>📊 Percentage Calculator</h3>${field("प्राप्त संख्या","a")}${field("कुल संख्या","b")}<button class="primary" onclick="calculate('percent')">Calculate</button><div id="out" class="result"></div>`;break;
+ case "bmi":
+ html=`<h3>⚖️ BMI Calculator</h3>${field("वजन (kg)","a")}${field("ऊँचाई (cm)","b")}<button class="primary" onclick="calculate('bmi')">Calculate BMI</button><div id="out" class="result"></div>`;break;
+ case "unit":case "length":
+ html=`<h3>📏 Length Converter</h3>${field("Value","a")}
+ <div class="field"><label>From</label><select id="from"><option value="1">Meter</option><option value="0.01">Centimeter</option><option value="0.001">Millimeter</option><option value="1000">Kilometer</option><option value="0.0254">Inch</option><option value="0.3048">Feet</option></select></div>
+ <div class="field"><label>To</label><select id="to"><option value="1">Meter</option><option value="0.01">Centimeter</option><option value="0.001">Millimeter</option><option value="1000">Kilometer</option><option value="0.0254">Inch</option><option value="0.3048">Feet</option></select></div>
+ <button class="primary" onclick="calculate('unit')">Convert</button><div id="out" class="result"></div>`;break;
+ case "weight":
+ html=`<h3>⚖️ Weight Converter</h3>${field("Weight","a")}
+ <div class="field"><label>From</label><select id="from"><option value="1">Kilogram</option><option value=".001">Gram</option><option value="1000">Ton</option><option value=".453592">Pound</option></select></div>
+ <div class="field"><label>To</label><select id="to"><option value="1">Kilogram</option><option value=".001">Gram</option><option value="1000">Ton</option><option value=".453592">Pound</option></select></div>
+ <button class="primary" onclick="calculate('unit')">Convert</button><div id="out" class="result"></div>`;break;
+ case "temp":
+ html=`<h3>🌡️ Temperature Converter</h3>${field("Temperature","a")}
+ <div class="field"><label>From</label><select id="from"><option>C</option><option>F</option><option>K</option></select></div>
+ <div class="field"><label>To</label><select id="to"><option>F</option><option>C</option><option>K</option></select></div>
+ <button class="primary" onclick="calculate('temp')">Convert</button><div id="out" class="result"></div>`;break;
+ case "discount":case "gst":
+ html=`<h3>${type==="gst"?"💰 GST Calculator":"🏷️ Discount Calculator"}</h3>${field("Amount (₹)","a")}${field(type==="gst"?"GST Rate %":"Discount %","b")}<button class="primary" onclick="calculate('${type}')">Calculate</button><div id="out" class="result"></div>`;break;
+ case "emi":
+ html=`<h3>🏦 EMI Calculator</h3>${field("Loan Amount (₹)","a")}${field("Annual Interest Rate (%)","b")}${field("Duration (Months)","c")}<button class="primary" onclick="calculate('emi')">Calculate EMI</button><div id="out" class="result"></div>`;break;
+ case "simple":case "compound":
+ html=`<h3>📈 ${type==="simple"?"Simple":"Compound"} Interest</h3>${field("Principal Amount","a")}${field("Annual Rate %","b")}${field("Years","c")}<button class="primary" onclick="calculate('${type}')">Calculate</button><div id="out" class="result"></div>`;break;
+ case "average":
+ html=`<h3>➗ Average Calculator</h3><div class="field"><label>Numbers (comma से अलग करें)</label><input id="numbers" placeholder="10,20,30"></div><button class="primary" onclick="calculate('average')">Calculate</button><div id="out" class="result"></div>`;break;
+ case "square":
+ html=`<h3>🔳 Square Calculator</h3>${field("Number","a")}<button class="primary" onclick="calculate('square')">Calculate</button><div id="out" class="result"></div>`;break;
+ case "speed":
+ html=`<h3>🚗 Speed Converter</h3>${field("km/h Value","a")}<div class="field"><label>Convert to</label><select id="to"><option value="0.277778">m/s</option><option value="1">km/h</option><option value="0.621371">mph</option></select></div><button class="primary" onclick="calculate('speed')">Convert</button><div id="out" class="result"></div>`;break;
+ case "word":
+ html=`<h3>🔤 Word Counter</h3><div class="field"><textarea id="txt" placeholder="अपना Text लिखें..." oninput="countWords()"></textarea></div><div id="out" class="result">शब्द: 0 | अक्षर: 0</div>`;break;
+ case "case":
+ html=`<h3>🔠 Text Case Converter</h3><div class="field"><textarea id="txt" placeholder="Text लिखें"></textarea></div><button class="primary" onclick="convertCase('upper')">UPPERCASE</button> <button class="primary" onclick="convertCase('lower')">lowercase</button> <button class="primary" onclick="convertCase('title')">Title Case</button><div id="out" class="result"></div>`;break;
+ case "password":
+ html=`<h3>🔐 Password Generator</h3>${field("Password Length","a")}<button class="primary" onclick="calculate('password')">Generate Password</button><div id="out" class="result"></div>`;break;
+ case "date":
+ html=`<h3>📅 Date Difference</h3>${field("पहली तारीख","a","date")}${field("दूसरी तारीख","b","date")}<button class="primary" onclick="calculate('date')">Calculate</button><div id="out" class="result"></div>`;break;
+ case "number":
+ html=`<h3>🔢 Number Checker</h3>${field("Number","a")}<button class="primary" onclick="calculate('number')">Check</button><div id="out" class="result"></div>`;break;
+ case "data":
+ html=`<h3>💾 Data Converter</h3>${field("Value in MB","a")}<button class="primary" onclick="calculate('data')">Convert</button><div id="out" class="result"></div>`;break;
+ case "area":
+ html=`<h3>🗺️ Area Calculator</h3>${field("Length (meter)","a")}${field("Width (meter)","b")}<button class="primary" onclick="calculate('area')">Calculate</button><div id="out" class="result"></div>`;break;
+ case "calories":
+ html=`<h3>🍎 Daily Calories Estimate</h3>${field("Weight (kg)","a")}${field("Height (cm)","b")}${field("Age (years)","c")}<div class="field"><label>Activity</label><select id="activity"><option value="1.2">Low</option><option value="1.375">Light</option><option value="1.55">Moderate</option><option value="1.725">High</option></select></div><button class="primary" onclick="calculate('calories')">Estimate</button><div id="out" class="result"></div>`;break;
+ case "water":
+ html=`<h3>💧 Water Estimate</h3>${field("Weight (kg)","a")}<button class="primary" onclick="calculate('water')">Estimate</button><div id="out" class="result"></div>`;break;
+ case "time":
+ html=`<h3>⏰ Time Converter</h3>${field("Hours","a")}<button class="primary" onclick="calculate('time')">Convert</button><div id="out" class="result"></div>`;break;
+ case "currency":
+ html=`<h3>💱 Currency Calculator</h3>${field("Amount in INR","a")}${field("INR per 1 unit of target currency","b")}<button class="primary" onclick="calculate('currency')">Calculate</button><div id="out" class="result">अपनी विनिमय दर डालें। यह Live Rate नहीं है।</div>`;break;
+ case "notes":openPage("notes");return;
+ case "todo":openPage("todo");return;
+ case "qr":
+ html=`<h3>▦ QR Text Maker</h3>${field("Text या URL","txt","text")}<button class="primary" onclick="makeQR()">Create QR</button><div id="out" class="result"></div>`;break;
+ default:html=`<h3>${t[2]}</h3><p>यह टूल अभी उपलब्ध नहीं है।</p>`;
+ }
+ page(t[2],html);
+}
+
+function calculate(type){
+ const a=val("a"),b=val("b"),c=val("c");
+ let r="";
+ switch(type){
+ case "calc":{
+ const op=document.getElementById("op").value;
+ if(op==="/"&&b===0){r="शून्य से भाग संभव नहीं";}
+ else if(op==="% "){r=a%b;}
+ else{r=({"+":a+b,"-":a-b,"*":a*b,"/":a/b,"%":a%b})[op];}
+ break;
+ }
+ case "age":{
+ const input=document.getElementById("birth").value;
+ if(!input){r="जन्म तारीख चुनें";break}
+ const d=new Date(input+"T00:00:00"),n=new Date();
+ if(d>n){r="भविष्य की तारीख मान्य नहीं";break}
+ let y=n.getFullYear()-d.getFullYear(),m=n.getMonth()-d.getMonth(),days=n.getDate()-d.getDate();
+ if(days<0){m--;days+=new Date(n.getFullYear(),n.getMonth(),0).getDate()}
+ if(m<0){y--;m+=12}
+ r=`आपकी उम्र: ${y} वर्ष, ${m} महीने, ${days} दिन`;break;
+ }
+ case "percent":r=b===0?"कुल संख्या शून्य नहीं हो सकती":(a/b*100).toFixed(2)+"%";break;
+ case "bmi":{
+ if(a<=0||b<=0){r="सही वजन और ऊँचाई डालें";break}
+ const v=a/((b/100)**2);
+ r=`BMI: ${v.toFixed(1)} — ${v<18.5?"कम वजन":v<25?"सामान्य सीमा":v<30?"अधिक वजन":"मोटापे की सीमा"}`;break;
+ }
+ case "unit":r=(a*val("from")/val("to")).toFixed(5);break;
+ case "temp":{
+ const f=document.getElementById("from").value,t=document.getElementById("to").value;
+ const v=f==="C"?a:f==="F"?(a-32)*5/9:a-273.15;
+ r=(t==="C"?v:t==="F"?v*9/5+32:v+273.15).toFixed(2)+" "+t;break;
+ }
+ case "discount":r=`छूट: ₹${(a*b/100).toFixed(2)} | अंतिम कीमत: ₹${(a-a*b/100).toFixed(2)}`;break;
+ case "gst":r=`GST: ₹${(a*b/100).toFixed(2)} | कुल: ₹${(a+a*b/100).toFixed(2)}`;break;
+ case "emi":{
+ if(a<=0||c<=0||b<0){r="सही राशि, ब्याज और अवधि डालें";break}
+ const rate=b/1200,e=rate===0?a/c:a*rate*Math.pow(1+rate,c)/(Math.pow(1+rate,c)-1);
+ r=`मासिक EMI: ₹${e.toFixed(2)} | कुल भुगतान: ₹${(e*c).toFixed(2)}`;break;
+ }
+ case "simple":r=`ब्याज: ₹${(a*b*c/100).toFixed(2)} | कुल: ₹${(a+a*b*c/100).toFixed(2)}`;break;
+ case "compound":{const total=a*Math.pow(1+b/100,c);r=`ब्याज: ₹${(total-a).toFixed(2)} | कुल: ₹${total.toFixed(2)}`;break}
+ case "average":{
+ const s=document.getElementById("numbers").value.trim();
+ const nums=s.split(",").map(x=>Number(x.trim()));
+ r=!s||nums.some(x=>!Number.isFinite(x))?"सही संख्याएँ डालें":"औसत: "+(nums.reduce((x,y)=>x+y,0)/nums.length).toFixed(2);break;
+ }
+ case "square":r=`वर्ग: ${a*a} | वर्गमूल: ${a<0?"ऋणात्मक संख्या का वास्तविक वर्गमूल नहीं":Math.sqrt(a)}`;break;
+ case "speed":r=(a*val("to")).toFixed(3);break;
+ case "password":{
+ const len=Math.min(64,Math.max(4,Math.floor(a||12)));
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+ let s="";for(let i=0;i<len;i++)s+=chars[Math.floor(Math.random()*chars.length)];
+ r=s;break;
+ }
+ case "date":{
+ const x=document.getElementById("a").value,y=document.getElementById("b").value;
+ if(!x||!y){r="दोनों तारीखें चुनें";break}
+ r=`अंतर: ${Math.abs(Math.round((new Date(y)-new Date(x))/86400000))} दिन`;break;
+ }
+ case "number":r=`${a} ${a%2===0?"सम":"विषम"} संख्या है। ${a>0?"धनात्मक":a<0?"ऋणात्मक":"शून्य"}।`;break;
+ case "data":r=`${a} MB = ${(a/1024).toFixed(4)} GB = ${(a*1024).toFixed(2)} KB`;break;
+ case "area":r=`क्षेत्रफल: ${(a*b).toFixed(2)} वर्ग मीटर`;break;
+ case "calories":r=`लगभग ${((10*a+6.25*b-5*c+5)*val("activity")).toFixed(0)} kcal/day (सामान्य अनुमान)`;break;
+ case "water":r=`लगभग ${(a*0.035).toFixed(2)} लीटर/दिन का अनुमान।`;break;
+ case "time":r=`${a} घंटे = ${(a*60).toFixed(2)} मिनट = ${(a*3600).toFixed(0)} सेकंड`;break;
+ case "currency":r=b<=0?"सही विनिमय दर डालें":`लगभग ${(a/b).toFixed(2)} विदेशी मुद्रा इकाइयाँ`;break;
+ }
+ showResult(r);
+}
+function countWords(){const s=document.getElementById("txt").value;showResult(`शब्द: ${s.trim()?s.trim().split(/\s+/).length:0} | अक्षर: ${s.length}`)}
+function convertCase(type){
+ let s=document.getElementById("txt").value;
+ if(type==="upper")s=s.toUpperCase();
+ if(type==="lower")s=s.toLowerCase();
+ if(type==="title")s=s.toLowerCase().replace(/\b\w/g,x=>x.toUpperCase());
+ showResult(s);
+}
+function makeQR(){
+ const s=document.getElementById("txt").value;
+ if(!s){showResult("पहले Text लिखें");return}
+ document.getElementById("out").innerHTML=`<img alt="QR Code" style="width:200px;max-width:100%" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(s)}">`;
+}
+function openPage(type){
+ if(type==="notes"){
+ page("My Notes",`<h3>📝 My Notes</h3><div class="field"><textarea id="note" placeholder="अपने नोट्स यहाँ लिखें..."></textarea></div><button class="primary" onclick="saveNotes()">Save Notes</button><div id="out" class="result">नोट्स यहाँ सेव होंगे।</div>`);
+ document.getElementById("note").value=localStorage.getItem("ds_notes")||"";
+ }
+ if(type==="todo"){
+ page("To Do List",`<h3>✅ My Tasks</h3><div style="display:flex;gap:8px"><input id="task" placeholder="नया काम लिखें..." style="flex:1;min-width:0;padding:11px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text)"><button class="primary" onclick="addTask()">Add</button></div><div id="taskList" style="margin-top:15px"></div>`);
+ renderTasks();
+ }
+ if(type==="about")page("About Daily Suvidha",`<h3>✨ Daily Suvidha</h3><p>रोजमर्रा के उपयोगी ऑनलाइन टूल्स।</p><p>Version 1.0 · Made for Everyone ❤️</p>`);
+}
+function saveNotes(){const s=document.getElementById("note").value;localStorage.setItem("ds_notes",s);showResult("नोट्स सेव हो गए!")}
+let tasks=JSON.parse(localStorage.getItem("ds_tasks")||"[]");
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderTasks(){
+ const el=document.getElementById("taskList");if(!el)return;
+ el.innerHTML=tasks.map((t,i)=>`<div class="todo-row ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="tasks[${i}].done=this.checked;saveTasks()"><span>${escapeHTML(t.text)}</span><button class="delete" onclick="tasks.splice(${i},1);saveTasks()">✕</button></div>`).join("")||"<p>अभी कोई काम नहीं है।</p>";
+}
+function addTask(){const el=document.getElementById("task");if(!el.value.trim())return;tasks.push({text:el.value.trim(),done:false});el.value="";saveTasks()}
+function saveTasks(){localStorage.setItem("ds_tasks",JSON.stringify(tasks));renderTasks()}
+renderTools();
+</script>
+</body>
+</html>
